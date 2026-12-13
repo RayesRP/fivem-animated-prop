@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CMapTypes>
+ <extensions />
+ <archetypes>
+  <Item type="CBaseArchetypeDef">
+   <lodDist value="200" />
+   <flags value="524928" />
+   <specialAttribute value="0" />
+   <bbMin x="-0.855817556" y="-1.5135901" z="0.1552143" />
+   <bbMax x="0.710351944" y="3.09113646" z="2.29543662" />
+   <bsCentre x="-0.0727328062" y="0.7887732" z="1.22532547" />
+   <bsRadius value="2.65692234" />
+   <hdTextureDist value="100" />
+   <name>rz_alien_fish</name>
+   <textureDictionary>rz_alien_fish</textureDictionary>
+   <clipDictionary>hash_1839F743</clipDictionary>
+   <drawableDictionary />
+   <physicsDictionary />
+   <assetType>ASSET_TYPE_DRAWABLE</assetType>
+   <assetName>rz_alien_fish</assetName>
+   <extensions />
+  </Item>
+ </archetypes>
+ <name>rz_alien_fish</name>
+ <dependencies />
+ <compositeEntityTypes itemType="CCompositeEntityType" />
+</CMapTypes>

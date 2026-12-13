@@ -1,0 +1,17 @@
+# CodeWalker DLLs are not redistributed (MIT projects, but 12 MB of binaries)
+.cwlibs/
+
+# Python
+__pycache__/
+*.pyc
+
+# Scratch builds
+.fivem_scratch/
+
+# OS / editors
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.swp

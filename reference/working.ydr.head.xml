@@ -1,0 +1,280 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<Drawable>
+
+ <Name>rys_mermaid</Name>
+
+ <BoundingSphereCenter x="0.00459653139" y="0.948912144" z="1.15893662" />
+
+ <BoundingSphereRadius value="8.033213" />
+
+ <BoundingBoxMin x="-0.8335006" y="-6.96888256" z="0.09187265" />
+
+ <BoundingBoxMax x="0.8426937" y="8.866707" z="2.22600055" />
+
+ <LodDistHigh value="9998" />
+
+ <LodDistMed value="9998" />
+
+ <LodDistLow value="9998" />
+
+ <LodDistVlow value="9998" />
+
+ <FlagsHigh value="1" />
+
+ <FlagsMed value="0" />
+
+ <FlagsLow value="0" />
+
+ <FlagsVlow value="0" />
+
+ <ShaderGroup>
+
+  <TextureDictionary>
+
+   <Item>
+
+    <Name>Mermaid_lp_Corpo_mat_lp_BaseColor</Name>
+
+    <Unk32 value="128" />
+
+    <Usage>UNKNOWN</Usage>
+
+    <UsageFlags>Y512, UNK24</UsageFlags>
+
+    <ExtraFlags value="0" />
+
+    <Width value="512" />
+
+    <Height value="512" />
+
+    <MipLevels value="1" />
+
+    <Format>D3DFMT_DXT5</Format>
+
+    <FileName>Mermaid_lp_Corpo_mat_lp_BaseColor.dds</FileName>
+
+   </Item>
+
+   <Item>
+
+    <Name>_op__Mermaid_lp_Baffetti_Occhi_mat_lp_BaseColor</Name>
+
+    <Unk32 value="128" />
+
+    <Usage>UNKNOWN</Usage>
+
+    <UsageFlags>Y512, UNK24</UsageFlags>
+
+    <ExtraFlags value="0" />
+
+    <Width value="512" />
+
+    <Height value="512" />
+
+    <MipLevels value="1" />
+
+    <Format>D3DFMT_DXT5</Format>
+
+    <FileName>_op__Mermaid_lp_Baffetti_Occhi_mat_lp_BaseColor.dds</FileName>
+
+   </Item>
+
+  </TextureDictionary>
+
+  <Shaders>
+
+   <Item>
+
+    <Name>hash_8F245469</Name>
+
+    <FileName>hash_9D183303</FileName>
+
+    <RenderBucket value="0" />
+
+    <Parameters>
+
+     <Item name="DiffuseSampler" type="Texture">
+
+      <Name>_op__Mermaid_lp_Baffetti_Occhi_mat_lp_BaseColor</Name>
+
+     </Item>
+
+     <Item name="matMaterialColorScale" type="Vector" x="1" y="0" z="0" w="1" />
+
+     <Item name="HardAlphaBlend" type="Vector" x="1" y="0" z="0" w="0" />
+
+     <Item name="useTessellation" type="Vector" x="0" y="0" z="0" w="0" />
+
+     <Item name="emissiveMultiplier" type="Vector" x="1.1" y="0" z="0" w="0" />
+
+     <Item name="globalAnimUV1" type="Vector" x="0" y="1" z="0" w="0" />
+
+     <Item name="globalAnimUV0" type="Vector" x="1" y="0" z="0" w="0" />
+
+    </Parameters>
+
+   </Item>
+
+   <Item>
+
+    <Name>hash_8F245469</Name>
+
+    <FileName>hash_9D183303</FileName>
+
+    <RenderBucket value="0" />
+
+    <Parameters>
+
+     <Item name="DiffuseSampler" type="Texture">
+
+      <Name>Mermaid_lp_Corpo_mat_lp_BaseColor</Name>
+
+     </Item>
+
+     <Item name="matMaterialColorScale" type="Vector" x="1" y="0" z="0" w="1" />
+
+     <Item name="HardAlphaBlend" type="Vector" x="1" y="0" z="0" w="0" />
+
+     <Item name="useTessellation" type="Vector" x="0" y="0" z="0" w="0" />
+
+     <Item name="emissiveMultiplier" type="Vector" x="1.1" y="0" z="0" w="0" />
+
+     <Item name="globalAnimUV1" type="Vector" x="0" y="1" z="0" w="0" />
+
+     <Item name="globalAnimUV0" type="Vector" x="1" y="0" z="0" w="0" />
+
+    </Parameters>
+
+   </Item>
+
+   <Item>
+
+    <Name>hash_8F245469</Name>
+
+    <FileName>hash_9D183303</FileName>
+
+    <RenderBucket value="0" />
+
+    <Parameters>
+
+     <Item name="DiffuseSampler" type="Texture">
+
+      <Name>_op__Mermaid_lp_Baffetti_Occhi_mat_lp_BaseColor</Name>
+
+     </Item>
+
+     <Item name="matMaterialColorScale" type="Vector" x="1" y="0" z="0" w="1" />
+
+     <Item name="HardAlphaBlend" type="Vector" x="1" y="0" z="0" w="0" />
+
+     <Item name="useTessellation" type="Vector" x="0" y="0" z="0" w="0" />
+
+     <Item name="emissiveMultiplier" type="Vector" x="1.1" y="0" z="0" w="0" />
+
+     <Item name="globalAnimUV1" type="Vector" x="0" y="1" z="0" w="0" />
+
+     <Item name="globalAnimUV0" type="Vector" x="1" y="0" z="0" w="0" />
+
+    </Parameters>
+
+   </Item>
+
+   <Item>
+
+    <Name>hash_8F245469</Name>
+
+    <FileName>hash_9D183303</FileName>
+
+    <RenderBucket value="0" />
+
+    <Parameters>
+
+     <Item name="DiffuseSampler" type="Texture">
+
+      <Name>_op__Mermaid_lp_Baffetti_Occhi_mat_lp_BaseColor</Name>
+
+     </Item>
+
+     <Item name="matMaterialColorScale" type="Vector" x="1" y="0" z="0" w="1" />
+
+     <Item name="HardAlphaBlend" type="Vector" x="1" y="0" z="0" w="0" />
+
+     <Item name="useTessellation" type="Vector" x="0" y="0" z="0" w="0" />
+
+     <Item name="emissiveMultiplier" type="Vector" x="1.1" y="0" z="0" w="0" />
+
+     <Item name="globalAnimUV1" type="Vector" x="0" y="1" z="0" w="0" />
+
+     <Item name="globalAnimUV0" type="Vector" x="1" y="0" z="0" w="0" />
+
+    </Parameters>
+
+   </Item>
+
+  </Shaders>
+
+ </ShaderGroup>
+
+ <Skeleton>
+
+  <Unknown1C value="16777216" />
+
+  <Unknown50 value="510492531" />
+
+  <Unknown54 value="2085953063" />
+
+  <Unknown58 value="1477171768" />
+
+  <Bones>
+
+   <Item>
+
+    <Name>Creatura_riggata:joint_busto_02</Name>
+
+    <Tag value="0" />
+
+    <Index value="0" />
+
+    <ParentIndex value="-1" />
+
+    <SiblingIndex value="-1" />
+
+    <Flags>RotX, RotY, RotZ, Unk0</Flags>
+
+    <Translation x="0" y="-5.22224665" z="1.229253" />
+
+    <Rotation x="0.7571086" y="1.99123118E-08" z="-0.00244300277" w="0.6532844" />
+
+    <Scale x="1" y="1" z="1" />
+
+    <TransformUnk x="0" y="0" z="0" w="0" />
+
+   </Item>
+
+   <Item>
+
+    <Name>Creatura_riggata:joint_bustocollo_03</Name>
+
+    <Tag value="4454" />
+
+    <Index value="1" />
+
+    <ParentIndex value="0" />
+
+    <SiblingIndex value="84" />
+
+    <Flags>RotX, RotY, RotZ, Unk0</Flags>
+
+    <Translation x="0.001606863" y="-0.01888138" z="0.418082565" />
+
+    <Rotation x="0.9287485" y="0.00216790312" z="-0.0011262811" w="0.370702475" />
+
+    <Scale x="0.99999994" y="1" z="1.00000012" />
+
+    <TransformUnk x="0" y="0" z="0" w="0" />
+
+   </Item>
+</Bones>
+</Skeleton>
+</Drawable>
