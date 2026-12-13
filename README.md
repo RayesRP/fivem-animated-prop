@@ -55,6 +55,20 @@ file, `--use-existing` to start from the `_build.json` beside the blend, `--out`
 relocate the export and texture folders, `--scratch` to build on a copy under
 `.fivem_scratch/<prop>` so the project stays untouched.
 
+## Download (no git)
+
+| Asset | What it is |
+|---|---|
+| [fivem-animated-prop-skill-1.0.0.zip](https://github.com/RayesRP/fivem-animated-prop/releases/download/v1.0.0/fivem-animated-prop-skill-1.0.0.zip) | The whole skill — `SKILL.md`, `scripts/`, `pipeline/`, `reference/`, agent bridges, installers |
+| [fivem-codewalker-cwlibs.zip](https://github.com/RayesRP/fivem-animated-prop/releases/download/v1.0.0/fivem-codewalker-cwlibs.zip) | CodeWalker runtime (`CodeWalker.Core.dll`, FreeImage, nvtt, SharpDX, TeximpNet) for the YCD conversion and the verify gate |
+
+```
+unzip fivem-animated-prop-skill-1.0.0.zip -d ~/.agents/skills/fivem-animated-prop
+unzip fivem-codewalker-cwlibs.zip      -d ~/.agents/skills/fivem-animated-prop/.cwlibs
+```
+
+Release page: [v1.0.0](https://github.com/RayesRP/fivem-animated-prop/releases/tag/v1.0.0)
+
 ## Install
 
 Windows:
