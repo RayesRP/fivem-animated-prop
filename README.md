@@ -1,10 +1,11 @@
 # fivem-animated-prop
 
-Agent skill for building FiveM / GTA V props with **Sollumz**, headless — no BlenderMCP, no GUI
-Blender. Animated props get a rig, a skeletal clip (YCD) and embedded emissive textures; static
-props get a drawable and an archetype. Any prop can also ship an automatic **embedded collision**
-bound (AutoCol-style boxes and cylinders, inside the YDR - no `.ybn`). Everything ships as binary
-RSC7 the game accepts on the first try.
+Agent skill for building FiveM / GTA V props with **Sollumz** — model the prop first in live
+Blender with the [`blender-skills`](https://github.com/arjun988/blender-skills) pack (BlenderMCP),
+then convert the scene headlessly. Animated props get a rig, a skeletal clip (YCD) and embedded
+emissive textures; static props get a drawable and an archetype. Any prop can also ship an
+automatic **embedded collision** bound (AutoCol-style boxes and cylinders, inside the YDR - no
+`.ybn`). Everything ships as binary RSC7 the game accepts on the first try.
 
 Every value encoded in this skill was verified against props that demonstrably animate on a live
 server (`rz_alien_fish`, `rz_mountfish`, `cathwalk`, `watermelon`).
@@ -24,6 +25,14 @@ server (`rz_alien_fish`, `rz_mountfish`, `cathwalk`, `watermelon`).
 | `install.ps1`, `install.sh` | Copies the skill into every agent home |
 
 ## Requirements
+
+- **BlenderMCP** connected for Phase 0 live modelling
+- **`blender-skills` pack** installed at `~/.claude/skills/` (95 modelling/production skills):
+
+  ```powershell
+  git clone https://github.com/arjun988/blender-skills.git "$env:TEMP\blender-skills"
+  Copy-Item -Recurse -Force "$env:TEMP\blender-skills\.claude\skills\*" "$HOME\.claude\skills\"
+  ```
 
 - **Blender 4.2+ with the Sollumz extension** installed and enabled (Sollumz 2.8.x verified)
 - **.NET 8 runtime** (CodeWalker)

@@ -1,6 +1,6 @@
 ---
 name: fivem-animated-prop
-description: Build a FiveM/GTA V prop with Sollumz, headless from the command line — animated (rig, skeletal YCD, embedded emissive textures, YDR + YTYP + YCD) or static (YDR + YTYP), plus GTA V asset import, YCD binary conversion and binary verification. Use when the user asks to make a prop, an animated prop, a prop that spins/wiggles/moves in-game, a static weapon/sign/structure prop, import an existing GTA V model for editing, or fix a prop that spawns but does not animate.
+description: Build a FiveM/GTA V prop with Sollumz, headless from the command line — model it first in live Blender via blender-skills (BlenderMCP), then convert to animated (rig, skeletal YCD, embedded emissive textures, YDR + YTYP + YCD) or static (YDR + YTYP), plus GTA V asset import, YCD binary conversion and binary verification. Use when the user asks to make a prop, an animated prop, a prop that spins/wiggles/moves in-game, a static weapon/sign/structure prop, import an existing GTA V model for editing, or fix a prop that spawns but does not animate.
 ---
 
 # FiveM Prop (Sollumz → YDR + YTYP + [YCD])
@@ -9,8 +9,83 @@ Produces binary RSC7 files that make a prop spawn — and animate, when it has a
 clip. Every value below was verified against props that demonstrably animate on a
 live server (`rz_alien_fish`, `rz_mountfish`, `cathwalk`, `watermelon`).
 
+**Two stages, in this order:**
+
+1. **Phase 0 — model it in live Blender first**, using the `blender-skills` pack
+   (BlenderMCP), not the headless build scripts.
+2. **Phases 1-9 — convert that scene into prop binaries** with the headless
+   pipeline below (rig/rig_static, animation, materials, clip, archetype, export,
+   verify).
+
 Static props (no rig, no clip, archetype flags **0**) use `build_static.py`; see
 "Static props" below.
+
+## Prerequisites
+
+- Blender 5.x + Sollumz 2.8.x (extension, lives in
+  `%APPDATA%\Blender Foundation\Blender\5.1\extensions\user_default\sollumz\`)
+- BlenderMCP connected (socket on `localhost:9876`) — or Blender run headless
+  (`--background`, no `--factory-startup`)
+- **`blender-skills` pack installed for Phase 0** — 95 modelling/production skills
+  driven over BlenderMCP. Install once:
+
+  ```powershell
+  git clone https://github.com/arjun988/blender-skills.git "$env:TEMP\blender-skills"
+  Copy-Item -Recurse -Force "$env:TEMP\blender-skills\.claude\skills\*" "$HOME\.claude\skills\"
+  ```
+
+  Each skill lives at `~/.claude/skills/<name>/SKILL.md`. If missing at runtime,
+  install it before starting Phase 0 rather than improvising the model.
+- CodeWalker.Core.dll for the YCD binary step — **already shipped in
+  `.cwlibs/` beside this skill**; override with `$FIVEM_PROP_CWLIB_DIR` (or
+  `$CWLIB_DIR`) only if you need a different build
+- Source: a rigged mesh (armature + skinned meshes) with an action, or a model
+  you will rig yourself
+
+## Phase 0 — Model directly in Blender first (`blender-skills`)
+
+Every prop is authored live in Blender, inspected in the viewport, and only then
+converted by the headless pipeline. Do not do modelling, UV, texturing or rigging
+work by writing a throwaway offline `bpy` script; drive the open Blender through
+BlenderMCP using the `blender-skills` pack.
+
+**Always load: when this skill runs, load the matching `blender-skills` first.**
+
+1. Read the orchestrator `~/.claude/skills/blender-director/SKILL.md` (or call
+   `activate_skill` with `blender-director` when the runtime has that tool), then
+   load the specific skills it routes to for the current task. Load at least the
+   skills for every stage you touch:
+
+   | Stage | Load these blender-skills |
+   |---|---|
+   | Blockout, modelling, mesh topology | `blender-director` → `blender-modeler`, `prop-artist`, `hard-surface` (or `creature-artist` / `vegetation-artist` / `vehicle-artist` as fits) |
+   | UVs | `uv-workflow` |
+   | Materials, textures, shaders | `materials`, `texture-workflow` |
+   | Rig, bones, skin weights | `rigging` |
+   | Keyframes, animation loop | `animation` |
+   | Look-dev / renders for inspection | `lookdev`, `lighting`, `rendering` |
+   | Optimisation and export readiness | `asset-optimization`, `qa-review`, `export-pipeline` |
+
+   Also load any style skill that fits the look (`lowpoly-style`,
+   `cosmic-eldritch-horror`, `stylized-style`, `horror-style`, `realistic-style`,
+   `blender/threejs-export`, etc. — full list in `SKILLS_GUIDE.md` beside
+   `blender-director`).
+
+2. **Create/edit the model directly in the live Blender scene** through MCP
+   (`execute_blender_code` or the addon tools). Use the blender-skills'
+   conventions for naming, transforms, UV layers, materials and topology.
+   Keep the scene at real-world prop scale with transforms applied on meshes;
+   the armature itself is never `transform_apply`'d (Phase 1).
+
+3. **Inspect before converting.** Use `preview.py` for any render — the
+   blender-skills' own screenshot/render steps do not override the rule below.
+
+4. **Save the scene** as `<prop>_sollumz.blend` beside its `_build.json` and
+   textures, then continue with Phase 1. The prop's folder is the only place its
+   source blend, config, textures, export and renders live.
+
+A prop that is already done in Blender (user saved it, or Phase 0 is complete)
+skips straight to Phase 1 — then Phases 1-9 take the blend to shipped binaries.
 
 ## The three failures this skill prevents
 
@@ -21,22 +96,11 @@ Static props (no rig, no clip, archetype flags **0**) use `build_static.py`; see
 3. **Does not glow at night.** Cause: vertex colour not white, or a shader
    without `emissiveMultiplier`. Both are required.
 
-## Prerequisites
-
-- Blender 5.x + Sollumz 2.8.x (extension, lives in
-  `%APPDATA%\Blender Foundation\Blender\5.1\extensions\user_default\sollumz\`)
-- BlenderMCP connected (socket on `localhost:9876`) — or Blender run headless
-  (`--background`, no `--factory-startup`)
-- CodeWalker.Core.dll for the YCD binary step — **already shipped in
-  `.cwlibs/` beside this skill**; override with `$FIVEM_PROP_CWLIB_DIR` (or
-  `$CWLIB_DIR`) only if you need a different build
-- Source: a rigged mesh (armature + skinned meshes) with an action, or a model
-  you will rig yourself
-
 ## Always work from these scripts
 
 Never write a new per-prop script. The skill owns the tooling; a prop owns only a
-`_build.json` next to its blend.
+`_build.json` next to its blend. Phase 0 is driven through BlenderMCP with the
+`blender-skills` pack; Phases 1-9 run through the scripts below.
 
 Run the whole pipeline with one command. The CLI resolves Blender, the Python that
 has pythonnet + Pillow, and the CodeWalker folder, then drives `pipeline/build_prop.py`
