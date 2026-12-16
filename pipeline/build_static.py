@@ -26,6 +26,7 @@ if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 
 import prop_env
+import collision_auto
 from bl_ext.user_default.sollumz.sollumz_properties import SollumType
 from bl_ext.user_default.sollumz.tools.drawablehelper import convert_obj_to_model
 
@@ -52,7 +53,7 @@ def _white_color_attribute(mesh):
             ca.data[i].color = (1.0, 1.0, 1.0, 1.0)
 
 
-def _make_ytyp_static(cfg, drawable):
+def _make_ytyp_static(cfg, drawable, has_collision=False):
     """One CBaseArchetypeDef, flags 0, no clip dictionary."""
     sc = bpy.context.scene
     sc.ytyps.clear()
@@ -68,6 +69,9 @@ def _make_ytyp_static(cfg, drawable):
     arch.name = prop
     arch.texture_dictionary = prop
     arch.clip_dictionary = ""
+    if has_collision:
+        # embedded bound -> physics dictionary = drawable name
+        arch.physics_dictionary = prop
     arch.lod_dist = 200
     arch.flags.flag10 = False      # Has Anim - off for static
     arch.flags.flag20 = False      # Auto Start Anim - off
@@ -187,7 +191,15 @@ def main():
         print("    light:", light.name, "| type:", light.data.sollum_type,
               "| flashiness:", light.data.light_properties.flashiness,
               "| local pos:", tuple(round(v, 4) for v in light.location))
-    _make_ytyp_static(cfg, drawable)
+    collision_cfg = cfg.get("collision")
+    coll_result = None
+    if collision_cfg:
+        coll_result = collision_auto.build_collision(drawable, meshes, collision_cfg,
+                                                     static=True)
+        print("[6] collision: %d box + %d cylinder, %d primitive(s)"
+              % (coll_result["counts"]["boxes"], coll_result["counts"]["cylinders"],
+                 len(coll_result["primitives"])))
+    _make_ytyp_static(cfg, drawable, has_collision=coll_result is not None)
     blend_out = os.path.join(os.path.dirname(cfg["blend"]),
                              f"{cfg['prop']}_sollumz.blend")
     bpy.ops.wm.save_as_mainfile(filepath=blend_out)

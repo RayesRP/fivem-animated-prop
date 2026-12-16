@@ -18,7 +18,14 @@ prop task matches. For a single project, clone into `.claude/skills/fivem-animat
 python scripts/fivem_prop_cli.py status
 python scripts/fivem_prop_cli.py build --blend <prop>_sollumz.blend --prop <prop>
 python scripts/fivem_prop_cli.py verify --dir <prop>/export --prop <prop>
+python scripts/fivem_prop_cli.py collision --blend <prop>_sollumz.blend --prop <prop> --set collision=true
 ```
+
+Collision: `--set collision=true` (or a dict: `mode`, `max_boxes`, `obb`,
+`smart_cylinder`, `filter_redundant`, `material`, `flags`) adds an AutoCol-style
+embedded bound to any build, and `collision` re-exports a finished prop with it.
+The archetype `physicsDictionary` must equal the drawable name and `flags` must be
+`world`, or the game ignores the bound / drops the prop through the map.
 
 Needs Blender + the Sollumz extension, .NET 8, a Python with `pythonnet` + `Pillow`, and
 `CodeWalker.Core.dll` in `.cwlibs/`.

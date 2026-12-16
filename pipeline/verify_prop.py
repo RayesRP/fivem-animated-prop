@@ -306,6 +306,56 @@ def main():
         check("vertex colour is white (255 255 255 255) on every geometry",
               not non_white, non_white)
 
+    # embedded collision bound (AutoCol / `collision` config) -----------------
+    # A bound present in the YDR is only used in game when the archetype
+    # physicsDictionary points at the prop; a prop without one must leave it empty.
+    bound = getattr(d, "Bound", None)
+    prop_hash = int(GF.JenkHash.GenHash(prop))
+    phys_hash = archs[0].BaseArchetypeDef.physicsDictionary.Hash if archs else 0
+    if bound is not None:
+        kids = list(bound.Children.data_items) if bound.Children else []
+        check("ydr has an embedded collision bound", len(kids) > 0, len(kids))
+        if archs:
+            check("archetype physicsDictionary == jenk(prop)", phys_hash == prop_hash, phys_hash)
+        if kids:
+            child = kids[0]
+            prims = list(child.Polygons) if getattr(child, "Polygons", None) else []
+            verts = list(child.Vertices) if getattr(child, "Vertices", None) else []
+            used = sorted({type(pr).__name__ for pr in prims})
+            check("bound has collision primitives", len(prims) > 0,
+                  "[%s x%d]" % (used[0] if used else "-", len(prims)))
+            mats = list(child.Materials) if getattr(child, "Materials", None) else []
+            check("every bound primitive maps to a collision material",
+                  len(mats) > 0 and all(getattr(pr, "MaterialIndex", 0) < max(1, len(mats))
+                                        for pr in prims),
+                  "%d material(s)" % len(mats))
+
+            def _verts_of(pr):
+                if hasattr(pr, "boxIndex1"):
+                    return (pr.boxIndex1, pr.boxIndex2, pr.boxIndex3, pr.boxIndex4)
+                if hasattr(pr, "cylinderIndex1"):
+                    return (pr.cylinderIndex1, pr.cylinderIndex2)
+                return ()
+
+            ids = [i for pr in prims for i in _verts_of(pr)]
+            check("bound primitive vertex indices are in range",
+                  len(verts) > 0 and len(ids) > 0 and all(0 <= i < len(verts) for i in ids),
+                  "%d vert(s), %d indices" % (len(verts), len(ids)))
+            allowed = ("BoundPolygonBox", "BoundPolygonCylinder", "BoundPolygonSphere",
+                       "BoundPolygonCapsule", "BoundPolygonTriangle")
+            check("bound primitive types are known poly shapes",
+                  all(t in allowed for t in used), used)
+            flag_items = list(bound.ChildrenFlags1) if bound.ChildrenFlags1 else []
+            if flag_items:
+                fi = flag_items[0]
+                f1 = int(fi.Flags1.value) if hasattr(fi.Flags1, "value") else int(fi.Flags1)
+                f2 = int(fi.Flags2.value) if hasattr(fi.Flags2, "value") else int(fi.Flags2)
+                check("bound collision layers include MAP_* (F1 & 0x3E != 0)",
+                      bool(f1 & 0x3E), "F1=0x%08X F2=0x%08X" % (f1, f2))
+    elif phys_hash:
+        check("archetype physicsDictionary empty when no embedded bound",
+              not phys_hash, phys_hash)
+
     # ycd - validate through the XML round-trip, since binary loading needs an RPF
     if static:
         check("no clip@<prop>.ycd.xml (static build)",

@@ -13,6 +13,7 @@ prop, or importing an existing GTA V model.
 python scripts/fivem_prop_cli.py status
 python scripts/fivem_prop_cli.py build --blend <prop>_sollumz.blend --prop <prop>
 python scripts/fivem_prop_cli.py verify --dir <prop>/export --prop <prop>
+python scripts/fivem_prop_cli.py collision --blend <prop>_sollumz.blend --prop <prop> --set collision=true
 ```
 
 Requirements: Blender with the Sollumz extension, .NET 8, a Python with `pythonnet` + `Pillow`,
@@ -33,6 +34,7 @@ and `CodeWalker.Core.dll` in `.cwlibs/`. Every path can be overridden with `--bl
 | Max 4 bone influences per vertex | surplus is dropped and the prop sits at rest pose |
 | Binary only: `.ydr`, `.ytyp`, `.ycd` | Sollumz writes YCD only as XML |
 | White `Color 1` vertex colour on every mesh | white + emissive = glow at night |
+| Embedded collision needs `physicsDictionary` = drawable name and `flags: world` | the bound is ignored, or the prop falls through the map |
 | Never read a render directly — run `preview` first | a raw 900x420 PNG is ~456k context tokens |
 
 ## Working on this repository

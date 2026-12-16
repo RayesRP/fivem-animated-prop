@@ -377,6 +377,47 @@ def build_op(args, op):
     return 0
 
 
+def cmd_collision(args):
+    """Add or replace the AutoCol embedded collision on a finished prop blend."""
+    prop = require_prop(args)
+    blend = require_blend(args)
+    config = build_config(args, blend)
+    if not config.get("collision"):
+        raise SystemExit("collision: config needs a truthy 'collision' key, e.g. "
+                         "--set collision=true or --set 'collision={\"mode\":\"auto\"}'")
+    if args.scratch:
+        root = Path(args.scratch_root).resolve() if args.scratch_root else Path.cwd() / ".fivem_scratch"
+        config = prepare_scratch(config, root)
+    driver = run_blender_job("collision", {"blend": config["blend"], "configObject": config}, args)
+    if not driver.get("ok"):
+        raise SystemExit("collision failed: " + str(driver.get("error")) + "\n"
+                         + str(driver.get("traceback", "")) + "\n" + str(driver.get("log", "")))
+    log = driver.get("log", "")
+    highlights = parse_build_log(log)
+    match = re.search(r"collision: (\d+) primitives \((\d+) box, (\d+) cylinder\)", log)
+    if match:
+        highlights["primitives"] = {"total": int(match.group(1)), "boxes": int(match.group(2)),
+                                    "cylinders": int(match.group(3))}
+    match = re.search(r"collision: fitted (\d+) box", log)
+    if match:
+        highlights["fitted"] = int(match.group(1))
+    match = re.search(r"redundant filter kept (\d+) of (\d+)", log)
+    if match:
+        highlights["redundantFilter"] = {"kept": int(match.group(1)), "before": int(match.group(2))}
+    match = re.search(r"physics_dictionary: '?([^|\n']*)", log)
+    if match:
+        highlights["physicsDictionary"] = match.group(1).strip()
+    out_dir = Path(config["out"])
+    emit({
+        "prop": prop,
+        "outDir": str(out_dir),
+        "highlights": highlights,
+        "artifacts": list_artifacts(out_dir) if out_dir.is_dir() else [],
+        "log": log,
+    })
+    return 0
+
+
 def cmd_build(args):
     return build_op(args, "build")
 
@@ -495,6 +536,8 @@ def build_parser():
 
     subparsers.add_parser("build", parents=[common, build_opts], help="animated prop: YDR + YTYP + YCD")
     subparsers.add_parser("build-static", parents=[common, build_opts], help="static prop: YDR + YTYP")
+    subparsers.add_parser("collision", parents=[common, build_opts],
+                          help="add/replace AutoCol embedded collision on a _sollumz.blend and re-export")
 
     rig_parser = subparsers.add_parser("rig", parents=[common, build_opts], help="rig/skin/animate iteration")
     rig_parser.add_argument("--save", help="output .blend")
@@ -521,6 +564,7 @@ COMMANDS = {
     "import": cmd_import,
     "build": cmd_build,
     "build-static": cmd_build_static,
+    "collision": cmd_collision,
     "rig": cmd_rig,
     "ycd-to-binary": cmd_ycd,
     "verify": cmd_verify,

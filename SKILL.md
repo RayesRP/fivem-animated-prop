@@ -198,6 +198,78 @@ refusal, you skipped `preview.py` — run it and read the JPEG.
 | Everything binary: `.ydr`, `.ytyp`, `.ycd` | Sollumz writes YCD only as XML; convert it |
 | Max **4 bone influences** per vertex, renormalised | GTA's vertex format carries 4+4; surplus is dropped, weights sum <1, prop sits at rest pose |
 
+## Collision (`collision_only.py`, AutoCol port)
+
+Any prop can ship an **embedded collision bound** inside its YDR - no `.ybn`.
+The generator is a headless numpy port of
+[ScarfaceMLO/auto_box_collider](https://github.com/ScarfaceMLO/auto_box_collider)
+(`pipeline/collision_math.py` + `pipeline/collision_auto.py`).
+
+```bash
+# static build with collision
+python scripts/fivem_prop_cli.py build-static --blend <prop>_sollumz.blend --prop <prop> \
+  --set collision=true
+# animated build with tuned collision
+python scripts/fivem_prop_cli.py build --blend <prop>_sollumz.blend --prop <prop> \
+  --set 'collision={"mode":"kmeans","max_boxes":6}'
+# add/replace collision on a finished prop and re-export (rig + textures kept)
+python scripts/fivem_prop_cli.py collision --blend <prop>_sollumz.blend --prop <prop> \
+  --config collision.json
+```
+
+`"collision": true` uses the defaults below; a dict tunes it:
+
+```json
+"collision": {
+  "mode": "auto",            // auto | part | kmeans | single
+  "max_boxes": 6,            // kmeans clusters
+  "obb": true,               // PCA OBB per part (AABB if not >10% tighter)
+  "smart_cylinder": true,    // tall square-footprint parts become poly cylinders
+  "filter_redundant": true,  // drop boxes fully inside a larger box
+  "filter_eps": 0.07,        // containment tolerance (m)
+  "material": null,          // collision mat name/index; null = auto-detect -> DEFAULT
+  "auto_material": true,     // detect from source material/texture names
+  "padding": 0.0,            // metres added to every half extent
+  "min_half_extent": 0.005,  // floor on half extents
+  "weld": 0.0001,            // weld tolerance before loose-part split
+  "angle_deg": 40,           // kmeans normal-region-growing angle
+  "prefix": "COL_",          // primitive object name prefix
+  "flags": "world"           // world (F1=0x3E, F2=0xFFFFFEFF) | default | none
+}
+```
+
+What it builds - an embedded bound, exported inside the YDR:
+
+```
+<drawable>                     sollumz_drawable (empty or armature)
+  <prop>.col                   sollumz_bound_composite
+    Bound GeometryBVH          sollumz_bound_geometrybvh   (collision layers)
+      COL_01                   sollumz_bound_poly_box      (one collision material)
+      COL_02                   sollumz_bound_poly_cylinder
+```
+
+| mode | use it for |
+|---|---|
+| `part` | meshes with distinct chunks (chair legs + seat); one box per loose island |
+| `kmeans` | one complex solid (organic shapes); normal-region growing + K-means |
+| `single` | a quick one-OBB proxy |
+| `auto` | `part` when the mesh has at most `max_boxes` real islands, else `kmeans` |
+
+Rules that make the bound work in game:
+
+| Rule | Why |
+|---|---|
+| archetype `physicsDictionary` = **drawable name** | without it the embedded bound is ignored |
+| one collision material per poly shape | zero or 2+ materials makes Sollumz drop the whole BVH |
+| `flags: "world"` (F1 = 0x3E, F2 = 0xFFFFFEFF) | the default preset alone omits the MAP_* layers, so the prop falls through the ground |
+| placement lives on each primitive, parents stay at identity | Sollumz exports `transform^-1 @ parent_inverse @ matrix_world` per child |
+| poly boxes = unit cube scaled by full extents; poly cylinders = real-size mesh, scale 1 | Sollumz reads the box corners from the local bound box, and the cylinder radius/height from the unscaled mesh |
+
+Speed: pure numpy, no DLL and no GUI. Fitting 8 loose parts takes ~0.1 s; a
+20-mesh animated prop gets 30 primitives in ~1.7 s. `verify` gates the result
+(bound present, physics dictionary, primitive types, materials, vertex indices,
+MAP_* layers).
+
 ## Static props (`build_static.py`)
 
 For props that do not animate — weapons, signs, structures. Same config

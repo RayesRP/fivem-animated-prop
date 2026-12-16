@@ -2,8 +2,9 @@
 
 Agent skill for building FiveM / GTA V props with **Sollumz**, headless — no BlenderMCP, no GUI
 Blender. Animated props get a rig, a skeletal clip (YCD) and embedded emissive textures; static
-props get a drawable and an archetype. Everything ships as binary RSC7 the game accepts on the first
-try.
+props get a drawable and an archetype. Any prop can also ship an automatic **embedded collision**
+bound (AutoCol-style boxes and cylinders, inside the YDR - no `.ybn`). Everything ships as binary
+RSC7 the game accepts on the first try.
 
 Every value encoded in this skill was verified against props that demonstrably animate on a live
 server (`rz_alien_fish`, `rz_mountfish`, `cathwalk`, `watermelon`).
@@ -17,7 +18,7 @@ server (`rz_alien_fish`, `rz_mountfish`, `cathwalk`, `watermelon`).
 | `SKILL.md` | The skill: rules, phases, troubleshooting, quick reference |
 | `scripts/fivem_prop_cli.py` | Entry point — every command goes through it |
 | `scripts/fivem_prop_driver.py` | Blender side: runs inside `blender --background` |
-| `pipeline/` | The actual Sollumz pipeline (build, rig, verify, DDS, ped clips) |
+| `pipeline/` | The actual Sollumz pipeline (build, rig, verify, DDS, ped clips, auto collision) |
 | `reference/` | Trimmed XML from props that animate on a live server + annotated README |
 | `AGENTS.md`, `CLAUDE.md` | Bridges for AGENTS.md runtimes and Claude Code |
 | `install.ps1`, `install.sh` | Copies the skill into every agent home |
@@ -42,6 +43,7 @@ python scripts/fivem_prop_cli.py status            # Blender, Sollumz, pythonnet
 python scripts/fivem_prop_cli.py build --blend <prop>_sollumz.blend --prop <prop>
 python scripts/fivem_prop_cli.py build-static --blend <prop>_sollumz.blend --prop <prop>
 python scripts/fivem_prop_cli.py rig --blend <prop>_sollumz.blend --prop <prop> --preview <prop>/_look/side.png
+python scripts/fivem_prop_cli.py collision --blend <prop>_sollumz.blend --prop <prop> --config collision.json
 
 python scripts/fivem_prop_cli.py verify --dir <prop>/export --prop <prop>
 python scripts/fivem_prop_cli.py verify --dir <prop>/export --prop <prop> --static

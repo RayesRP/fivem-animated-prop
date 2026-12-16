@@ -224,6 +224,10 @@ def main():
             _open_blend(job)
             _exec_pipeline(job, "build_static.py")
             result["ok"] = True
+        elif op == "collision":
+            _open_blend(job)
+            _exec_pipeline(job, "collision_only.py")
+            result["ok"] = True
         elif op == "rig":
             _op_rig(job, result)
         else:

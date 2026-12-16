@@ -699,6 +699,10 @@ def _make_ytyp(ytyp_name, arms):
         arch.name = prop
         arch.texture_dictionary = prop
         arch.clip_dictionary = f"clip@{prop}"
+        # embedded collision -> physics dictionary = drawable name
+        has_bound = any(getattr(c, "sollum_type", None) == SollumType.BOUND_COMPOSITE
+                        for c in arm.children)
+        arch.physics_dictionary = prop if has_bound else ""
         arch.flags.flag10 = True     # Has Anim (YCD)
         arch.flags.flag20 = True     # Auto Start Anim
         arch.flags.flag18 = False    # Dynamic - no working prop sets this
@@ -834,6 +838,13 @@ def _build_one(cfg, prop, meshes, arm):
     step_bone_flags(arm, action, new_root)
     step_drawable(cfg, arm, meshes, prop)
     step_materials(cfg, meshes)
+    collision_cfg = cfg.get("collision")
+    if collision_cfg:
+        import collision_auto
+        coll = collision_auto.build_collision(arm, meshes, collision_cfg)
+        print("[6] collision: %d box + %d cylinder, %d primitive(s)"
+              % (coll["counts"]["boxes"], coll["counts"]["cylinders"],
+                 len(coll["primitives"])))
     return arm.name, arm, action, frame_end
 
 
