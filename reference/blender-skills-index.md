@@ -1,9 +1,11 @@
 # EL4CTEO blender-skills — 28-skill router for prop work
 
 Read this once at the start of Phase 0. It is the cheap index of every skill in
-the installed EL4CTEO pack (`~/.claude/skills/<name>/SKILL.md`). Do **not** open
-all 28 specialist `SKILL.md` files; open only the rows whose **Load when** matches
-a stage this prop actually has. A normal prop loads 4-7 specialist docs.
+the installed EL4CTEO pack (`~/.claude/skills/<name>/SKILL.md`).
+This index is only for routing: do **not** open all 28 specialist `SKILL.md`
+files up front. Open each specialist's file **on demand**, when its stage is
+actually reached (or when a problem in that domain appears). A normal prop opens
+4-7 specialist docs over the whole job, never all 28.
 
 | Skill | Load when | Skip when |
 |---|---|---|
@@ -47,8 +49,9 @@ a stage this prop actually has. A normal prop loads 4-7 specialist docs.
 
 ## Efficiency rules
 
-- Read this router and `blender-core` **once** per prop; then only the matching
-  specialists. A row with "Skip when" matching is not opened.
+- Read this router and `blender-core` **once** per prop; then open a specialist
+  `SKILL.md` lazily when its stage starts. A row whose "Skip when" matches is
+  never opened.
 - Work the model in one live-Blender pass (model -> UV -> material -> rig ->
   animation -> viewport check), save once, then run the headless conversion
   once. Do not rebuild the model between small parameter tweaks.

@@ -54,11 +54,13 @@ the model change in Blender while it is being built — not only after the build
 
 **Always load first (cheap, once per prop):** read
 `~/.claude/skills/blender-core/SKILL.md` and this skill's
-`reference/blender-skills-index.md` (the 28-skill router). Then open only the
-specialist `SKILL.md` docs whose "Load when" row matches a stage this prop has —
-typically 4-7 docs, not all 28.
+`reference/blender-skills-index.md` (the 28-skill router).
 
-| Stage | Load these blender-skills |
+Specialist `SKILL.md` files are loaded **on demand**: open one only when its
+stage is actually reached (or when a problem in that domain appears). Do not
+preload all 28 docs, and do not read a specialist you are skipping this prop.
+
+| Stage — read its skill when this stage starts | Load these blender-skills |
 |---|---|
 | Blockout, modelling, topology, sculpting | `blender-core` → `blender-hardsurface-modeling`, `blender-sculpting`, `blender-retopology-uv` |
 | Transforms, units, collections | `blender-scene-setup` |
@@ -76,8 +78,9 @@ Rarely relevant for a prop: `blender-clothing`, `blender-hair-grooming`,
 
 **Efficiency rules (keep prop turnaround fast):**
 
-- Read the router + `blender-core` once, then only the specialist docs needed for
-  stages this prop actually touches. Do not preload/read all 28.
+- Read only the router + `blender-core` at the start; open each specialist
+  `SKILL.md` just-in-time when that stage is reached. Never preload all 28.
+  Skip any specialist whose stage this prop does not have.
 - Work in one live-Blender pass (model -> UV -> material -> rig -> animation ->
   viewport check), save once, then run the headless conversion once. Do not
   redo the model for a numeric tweak — use `_build.json` overrides.
