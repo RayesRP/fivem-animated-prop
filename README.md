@@ -1,11 +1,12 @@
 # fivem-animated-prop
 
-Agent skill for building FiveM / GTA V props with **Sollumz** — model the prop first in live
-Blender with the [`blender-skills`](https://github.com/arjun988/blender-skills) pack (BlenderMCP),
-then convert the scene headlessly. Animated props get a rig, a skeletal clip (YCD) and embedded
-emissive textures; static props get a drawable and an archetype. Any prop can also ship an
-automatic **embedded collision** bound (AutoCol-style boxes and cylinders, inside the YDR - no
-`.ybn`). Everything ships as binary RSC7 the game accepts on the first try.
+Agent skill for building FiveM / GTA V props with **Sollumz** — model the prop first in the user's
+live Blender with the [`blender-skills`](https://github.com/EL4CTEO/blender-skills) pack
+(BlenderMCP / EL4CTEO live bridge), then convert the scene headlessly. Animated props get a rig, a
+skeletal clip (YCD) and embedded emissive textures; static props get a drawable and an archetype.
+Any prop can also ship an automatic **embedded collision** bound (AutoCol-style boxes and
+cylinders, inside the YDR - no `.ybn`). Everything ships as binary RSC7 the game accepts on the
+first try.
 
 Every value encoded in this skill was verified against props that demonstrably animate on a live
 server (`rz_alien_fish`, `rz_mountfish`, `cathwalk`, `watermelon`).
@@ -26,13 +27,16 @@ server (`rz_alien_fish`, `rz_mountfish`, `cathwalk`, `watermelon`).
 
 ## Requirements
 
-- **BlenderMCP** connected for Phase 0 live modelling
-- **`blender-skills` pack** installed at `~/.claude/skills/` (95 modelling/production skills):
+- **BlenderMCP** connected to the live Blender GUI for Phase 0 live modelling
+- **[`EL4CTEO/blender-skills`](https://github.com/EL4CTEO/blender-skills) pack** installed at
+  `~/.claude/skills/` (28 skills + tools):
 
   ```powershell
-  git clone https://github.com/arjun988/blender-skills.git "$env:TEMP\blender-skills"
-  Copy-Item -Recurse -Force "$env:TEMP\blender-skills\.claude\skills\*" "$HOME\.claude\skills\"
+  git clone https://github.com/EL4CTEO/blender-skills.git "$env:TEMP\blender-skills"
+  & "$env:TEMP\blender-skills\install\install.ps1" -Agent claude,agents -Scope user
   ```
+
+  Start at `blender-core/SKILL.md`.
 
 - **Blender 4.2+ with the Sollumz extension** installed and enabled (Sollumz 2.8.x verified)
 - **.NET 8 runtime** (CodeWalker)

@@ -24,61 +24,73 @@ Static props (no rig, no clip, archetype flags **0**) use `build_static.py`; see
 
 - Blender 5.x + Sollumz 2.8.x (extension, lives in
   `%APPDATA%\Blender Foundation\Blender\5.1\extensions\user_default\sollumz\`)
-- BlenderMCP connected (socket on `localhost:9876`) — or Blender run headless
-  (`--background`, no `--factory-startup`)
-- **`blender-skills` pack installed for Phase 0** — 95 modelling/production skills
-  driven over BlenderMCP. Install once:
+- BlenderMCP connected to the user's **live Blender GUI** (socket on
+  `localhost:9876`) — Phase 0 builds the model in the window the user is looking
+  at — or Blender run headless (`--background`, no `--factory-startup`)
+- **`blender-skills` pack installed for Phase 0** — 28 modelling/production
+  skills plus their live bridge and headless tools from
+  [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills). Install
+  once:
 
   ```powershell
-  git clone https://github.com/arjun988/blender-skills.git "$env:TEMP\blender-skills"
-  Copy-Item -Recurse -Force "$env:TEMP\blender-skills\.claude\skills\*" "$HOME\.claude\skills\"
+  git clone https://github.com/EL4CTEO/blender-skills.git "$env:TEMP\blender-skills"
+  & "$env:TEMP\blender-skills\install\install.ps1" -Agent claude,agents -Scope user
   ```
 
-  Each skill lives at `~/.claude/skills/<name>/SKILL.md`. If missing at runtime,
-  install it before starting Phase 0 rather than improvising the model.
+  Start at `~/.claude/skills/blender-core/SKILL.md`; each skill lives at
+  `~/.claude/skills/<name>/SKILL.md`. If missing at runtime, install it before
+  starting Phase 0 rather than improvising the model.
 - CodeWalker.Core.dll for the YCD binary step — **already shipped in
   `.cwlibs/` beside this skill**; override with `$FIVEM_PROP_CWLIB_DIR` (or
   `$CWLIB_DIR`) only if you need a different build
 - Source: a rigged mesh (armature + skinned meshes) with an action, or a model
   you will rig yourself
 
-## Phase 0 — Model directly in Blender first (`blender-skills`)
+## Phase 0 — Model directly in the user's live Blender first (`blender-skills`)
 
-Every prop is authored live in Blender, inspected in the viewport, and only then
-converted by the headless pipeline. Do not do modelling, UV, texturing or rigging
-work by writing a throwaway offline `bpy` script; drive the open Blender through
-BlenderMCP using the `blender-skills` pack.
+Every prop is authored in the user's open Blender window, inspected in the
+viewport, and only then converted by the headless pipeline. The user must see
+the model change in Blender while it is being built — not only after the build.
 
-**Always load: when this skill runs, load the matching `blender-skills` first.**
+**Always load: when this skill runs, load the matching EL4CTEO `blender-skills` first.**
 
-1. Read the orchestrator `~/.claude/skills/blender-director/SKILL.md` (or call
-   `activate_skill` with `blender-director` when the runtime has that tool), then
-   load the specific skills it routes to for the current task. Load at least the
+1. Read `~/.claude/skills/blender-core/SKILL.md` (or call `activate_skill` with
+   `blender-core` when the runtime has that tool), then load the specialist
    skills for every stage you touch:
 
    | Stage | Load these blender-skills |
    |---|---|
-   | Blockout, modelling, mesh topology | `blender-director` → `blender-modeler`, `prop-artist`, `hard-surface` (or `creature-artist` / `vegetation-artist` / `vehicle-artist` as fits) |
-   | UVs | `uv-workflow` |
-   | Materials, textures, shaders | `materials`, `texture-workflow` |
-   | Rig, bones, skin weights | `rigging` |
-   | Keyframes, animation loop | `animation` |
-   | Look-dev / renders for inspection | `lookdev`, `lighting`, `rendering` |
-   | Optimisation and export readiness | `asset-optimization`, `qa-review`, `export-pipeline` |
+   | Blockout, modelling, topology, sculpting | `blender-core` → `blender-hardsurface-modeling`, `blender-retopology-uv`, `blender-sculpting` |
+   | UVs | `blender-retopology-uv` |
+   | Materials, textures, bakes | `blender-pbr-materials`, `blender-texture-baking` |
+   | Rig, bones, skin weights | `blender-character-rigging` |
+   | Keyframes, animation, loops | `blender-animation` |
+   | Look-dev, lighting, renders, camera | `blender-lighting-lookdev`, `blender-rendering`, `blender-camera-framing` |
+   | QA, export, optimisation | `blender-asset-qa`, `blender-export-pipelines`, `blender-game-optimization` |
+   | FX, weather, simulation | `blender-weather-fx`, `blender-simulation`, `blender-compositing` |
 
-   Also load any style skill that fits the look (`lowpoly-style`,
-   `cosmic-eldritch-horror`, `stylized-style`, `horror-style`, `realistic-style`,
-   `blender/threejs-export`, etc. — full list in `SKILLS_GUIDE.md` beside
-   `blender-director`).
+   Other specialists live in `~/.claude/skills/blender-*`; the repo's
+   `AGENTS.md` lists all 28.
 
-2. **Create/edit the model directly in the live Blender scene** through MCP
-   (`execute_blender_code` or the addon tools). Use the blender-skills'
-   conventions for naming, transforms, UV layers, materials and topology.
-   Keep the scene at real-world prop scale with transforms applied on meshes;
-   the armature itself is never `transform_apply`'d (Phase 1).
+2. **Edit the user's live Blender GUI through BlenderMCP** (the addon's
+   `execute_blender_code` or the EL4CTEO live bridge). Work on the file that is
+   already open and leave each result visible in its viewport. Do not do
+   modelling, UV, texturing or rigging work as a throwaway offline script, and
+   do not run headless `--background` Blender for the model itself.
+
+   - **Never leave the user's window on the wrong file.** `wm.open_mainfile`
+     replaces the GUI's session and discards unsaved edits. Do not reopen
+     another `.blend` for diagnostics after saving; run diagnostics in a
+     separate headless process or on a temporary copy instead.
+   - If the open session has unsaved edits the user cares about, save a copy
+     through Blender before switching files.
+   - Use EL4CTEO's naming, transform, UV, material and topology conventions.
+     Keep the scene at real-world prop scale with transforms applied on meshes;
+     the armature itself is never `transform_apply`'d (Phase 1).
 
 3. **Inspect before converting.** Use `preview.py` for any render — the
    blender-skills' own screenshot/render steps do not override the rule below.
+   Leave the Blender viewport on the finished prop so the user sees the model.
 
 4. **Save the scene** as `<prop>_sollumz.blend` beside its `_build.json` and
    textures, then continue with Phase 1. The prop's folder is the only place its
