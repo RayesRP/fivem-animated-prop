@@ -52,25 +52,38 @@ Every prop is authored in the user's open Blender window, inspected in the
 viewport, and only then converted by the headless pipeline. The user must see
 the model change in Blender while it is being built — not only after the build.
 
-**Always load: when this skill runs, load the matching EL4CTEO `blender-skills` first.**
+**Always load first (cheap, once per prop):** read
+`~/.claude/skills/blender-core/SKILL.md` and this skill's
+`reference/blender-skills-index.md` (the 28-skill router). Then open only the
+specialist `SKILL.md` docs whose "Load when" row matches a stage this prop has —
+typically 4-7 docs, not all 28.
 
-1. Read `~/.claude/skills/blender-core/SKILL.md` (or call `activate_skill` with
-   `blender-core` when the runtime has that tool), then load the specialist
-   skills for every stage you touch:
+| Stage | Load these blender-skills |
+|---|---|
+| Blockout, modelling, topology, sculpting | `blender-core` → `blender-hardsurface-modeling`, `blender-sculpting`, `blender-retopology-uv` |
+| Transforms, units, collections | `blender-scene-setup` |
+| UVs | `blender-retopology-uv` |
+| Materials, textures, bakes | `blender-pbr-materials`, `blender-texture-baking` |
+| Rig, bones, skin weights | `blender-character-rigging` |
+| Keyframes, animation, loops | `blender-animation` |
+| Look-dev, lighting, renders, camera | `blender-lighting-lookdev`, `blender-rendering`, `blender-camera-framing`, `blender-compositing` |
+| QA, export, optimisation, automation | `blender-asset-qa`, `blender-export-pipelines`, `blender-game-optimization`, `blender-pipeline-automation` |
+| FX, weather, simulation, procedural | `blender-weather-fx`, `blender-simulation`, `blender-geometry-nodes`, `blender-environment-kits`, `blender-stylized-npr` |
 
-   | Stage | Load these blender-skills |
-   |---|---|
-   | Blockout, modelling, topology, sculpting | `blender-core` → `blender-hardsurface-modeling`, `blender-retopology-uv`, `blender-sculpting` |
-   | UVs | `blender-retopology-uv` |
-   | Materials, textures, bakes | `blender-pbr-materials`, `blender-texture-baking` |
-   | Rig, bones, skin weights | `blender-character-rigging` |
-   | Keyframes, animation, loops | `blender-animation` |
-   | Look-dev, lighting, renders, camera | `blender-lighting-lookdev`, `blender-rendering`, `blender-camera-framing` |
-   | QA, export, optimisation | `blender-asset-qa`, `blender-export-pipelines`, `blender-game-optimization` |
-   | FX, weather, simulation | `blender-weather-fx`, `blender-simulation`, `blender-compositing` |
+Rarely relevant for a prop: `blender-clothing`, `blender-hair-grooming`,
+`blender-video-editing`, `blender-gaussian-splats`, `blender-facial-shapekeys`,
+`blender-addon-development` — load only if the job actually needs them.
 
-   Other specialists live in `~/.claude/skills/blender-*`; the repo's
-   `AGENTS.md` lists all 28.
+**Efficiency rules (keep prop turnaround fast):**
+
+- Read the router + `blender-core` once, then only the specialist docs needed for
+  stages this prop actually touches. Do not preload/read all 28.
+- Work in one live-Blender pass (model -> UV -> material -> rig -> animation ->
+  viewport check), save once, then run the headless conversion once. Do not
+  redo the model for a numeric tweak — use `_build.json` overrides.
+- Preview with `preview.py` on one contact sheet; never `Read` raw render PNGs.
+- Finish QA with `blender-asset-qa` + `blender-export-pipelines` plus this
+  skill's `verify_prop.py` gate; do not repeat the same checks twice.
 
 2. **Edit the user's live Blender GUI through BlenderMCP** (the addon's
    `execute_blender_code` or the EL4CTEO live bridge). Work on the file that is

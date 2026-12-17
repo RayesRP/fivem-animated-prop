@@ -21,7 +21,8 @@ server (`rz_alien_fish`, `rz_mountfish`, `cathwalk`, `watermelon`).
 | `scripts/fivem_prop_cli.py` | Entry point — every command goes through it |
 | `scripts/fivem_prop_driver.py` | Blender side: runs inside `blender --background` |
 | `pipeline/` | The actual Sollumz pipeline (build, rig, verify, DDS, ped clips, auto collision) |
-| `reference/` | Trimmed XML from props that animate on a live server + annotated README |
+| `reference/` | Trimmed XML from props that animate on a live server + annotated README + `blender-skills-index.md` (all 28 EL4CTEO skills router) |
+| `reference/blender-skills-index.md` | Cheap 28-skill router: load only the specialists a prop's stages need |
 | `AGENTS.md`, `CLAUDE.md` | Bridges for AGENTS.md runtimes and Claude Code |
 | `install.ps1`, `install.sh` | Copies the skill into every agent home |
 
